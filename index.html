@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1626">
+<meta name="description" content="Daily habit tracker for your Winter Arc, Oct 1 to Dec 31.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Winter Arc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Winter Arc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1626;--panel:#10233a;--line:#1d3855;--ice:#e4f4ff;--frost:#8fd8ff;--mute:#7d97b0;--ember:#ff9b5e;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ice);background:radial-gradient(1200px 500px at 70% -10%,#16345a 0%,transparent 60%),var(--bg);min-height:100vh;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;line-height:1.5}
+main{max-width:860px;margin:0 auto}
+.hero{padding:40px 0 28px}
+.hero small{color:var(--mute);font-size:1rem}
+.big{font-size:clamp(4.5rem,22vw,11rem);font-weight:800;line-height:.9;letter-spacing:-.04em;color:var(--ice)}
+.big span{color:var(--mute);font-weight:400;font-size:.28em;letter-spacing:0;margin-left:.15em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:22px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--frost),var(--ice));width:0;transition:width .6s}
+.meta{display:flex;gap:24px;flex-wrap:wrap;color:var(--mute);font-size:.95rem}
+.meta b{color:var(--ice);font-weight:600}
+h2{font-size:1.15rem;font-weight:600;margin:36px 0 14px}
+.today{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 18px}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-of-type{border-bottom:0}
+.row input{appearance:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:7px;flex:none;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.row input:checked{background:var(--frost);border-color:var(--frost)}
+.row input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row input:focus-visible,button:focus-visible,#new:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.row span{flex:1}
+.row input:checked+span{color:var(--mute);text-decoration:line-through}
+.del{background:none;border:0;color:var(--mute);font:inherit;font-size:1.3rem;cursor:pointer;padding:0 6px}
+.add{display:flex;gap:10px;padding:14px 0 10px}
+#new{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ice);font:inherit}
+.add button{background:var(--frost);color:var(--bg);border:0;border-radius:10px;font:inherit;font-weight:600;padding:0 18px;cursor:pointer}
+.grid-wrap{overflow-x:auto;padding-bottom:6px}
+.grid{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,1vw,6px);width:100%;max-width:560px}
+.grid>div{aspect-ratio:1}
+.c{border-radius:5px;background:var(--panel);border:1px solid var(--line)}
+.c.l1{background:#1f4a73;border-color:#1f4a73}.c.l2{background:#3279ad;border-color:#3279ad}.c.l3{background:var(--frost);border-color:var(--frost)}.c.l4{background:var(--ice);border-color:var(--ice)}
+.c.f{background:none;border-style:dashed;opacity:.5}
+.c.now{outline:2px solid var(--ember);outline-offset:1px}
+.legend{color:var(--mute);font-size:.85rem;margin-top:10px}
+.quote{margin-top:40px;color:var(--mute);font-size:1.05rem;max-width:46ch}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.rank{color:var(--ember)!important;font-weight:800!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:680px){.two{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:.95rem;font-weight:600;color:var(--mute);margin-bottom:10px}
+.timer{font-size:3.4rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;margin:10px 0}
+.btns button{background:var(--frost);color:var(--bg);border:0;border-radius:10px;font:inherit;font-weight:600;padding:9px 16px;cursor:pointer}
+.btns button.alt{background:var(--line);color:var(--ice)}
+.sub{color:var(--mute);font-size:.9rem}
+.week{display:flex;gap:10px;align-items:flex-end;height:120px}
+.week div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:.8rem;color:var(--mute)}
+.week i{display:block;width:100%;background:linear-gradient(var(--ice),var(--frost));border-radius:6px 6px 2px 2px;min-height:4px;transition:height .5s}
+textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ice);font:inherit;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--ember)}
+.nbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.nbar input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ice);font:inherit;color-scheme:dark}
+.nbar button{background:var(--frost);color:var(--bg);border:0;border-radius:10px;font:inherit;font-weight:600;padding:9px 16px;cursor:pointer}
+#pa{display:none}
+@media print{body{background:#fff!important}body>*:not(#pa){display:none!important}#pa{display:block;color:#000;font-family:system-ui,sans-serif}#pa h1{font-size:22pt;margin-bottom:12pt}#pa h2{font-size:13pt;margin:16pt 0 4pt;color:#000}#pa p{white-space:pre-wrap;font-size:11pt;line-height:1.5}}
+.install{display:none;float:right;background:var(--frost);color:var(--bg);border:0;border-radius:10px;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
+.row{min-height:48px}
+button,input,textarea{touch-action:manipulation}
+@media (max-width:480px){.hero{padding-top:28px}.meta{gap:8px 18px}.today{padding:4px 14px}.nbar button{flex:1}.nbar input{flex:1;min-width:0}h2{margin-top:30px}}
+@media (display-mode:standalone){body{padding-top:max(32px,env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <section class="hero">
+    <button class="install" id="install" type="button">Install app</button>
+    <small id="range"></small>
+    <div class="big"><span style="margin:0 .15em 0 0">Day</span><b id="day" style="font-weight:800">0</b><span id="of"></span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="meta"><div><b id="left">0</b> days left</div><div><b id="streak">0</b> day streak</div><div><b id="done">0</b> perfect days</div><div>Rank: <b class="rank" id="rank">Flurry</b></div></div>
+  </section>
+
+  <h2>Today</h2>
+  <div class="today">
+    <div id="list"></div>
+    <form class="add" id="form"><input id="new" placeholder="Add a habit" aria-label="New habit" maxlength="40"><button>Add</button></form>
+  </div>
+
+  <h2>Notes</h2>
+  <div class="nbar"><input type="date" id="nd" aria-label="Note date"><button id="pdf" type="button">Download all notes as PDF</button></div>
+  <textarea id="note" placeholder="What did you win today? What will you fix tomorrow?" aria-label="Daily note"></textarea>
+
+  <h2>The whole arc</h2>
+  <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+  <p class="legend">Brighter square = more habits done that day. Orange outline is today.</p>
+
+  <p class="quote">Nobody sees the work in winter. Do it anyway, and be a different person by January 1.</p>
+</main>
+<div id="pa"></div>
+<script>
+const $=id=>document.getElementById(id);
+const DEF=["Workout","Deep work, 2 hours","Read 20 pages","No junk food","Sleep before 11"];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let habits=ls.get("wa.habits",DEF),log=ls.get("wa.log",{});
+const now=new Date(),yr=now.getMonth()<2?now.getFullYear()-1:now.getFullYear();
+const start=new Date(yr,9,1),end=new Date(yr,11,31);
+const DAY=864e5,key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const total=Math.round((end-start)/DAY)+1;
+const dayNo=Math.min(total,Math.max(0,Math.round((today0-start)/DAY)+1));
+const frac=d=>{const n=habits.length;if(!n)return 0;const done=(log[key(d)]||[]).filter(h=>habits.includes(h)).length;return done/n};
+function save(){ls.set("wa.habits",habits);ls.set("wa.log",log)}
+function render(){
+  const tk=key(today0),doneToday=log[tk]||[];
+  $("list").innerHTML="";
+  habits.forEach((h,i)=>{
+    const r=document.createElement("label");r.className="row";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=doneToday.includes(h);
+    cb.onchange=()=>{const s=new Set(log[tk]||[]);cb.checked?s.add(h):s.delete(h);log[tk]=[...s];save();render()};
+    const t=document.createElement("span");t.textContent=h;
+    const x=document.createElement("button");x.type="button";x.className="del";x.textContent="×";x.setAttribute("aria-label","Remove "+h);
+    x.onclick=e=>{e.preventDefault();habits.splice(i,1);save();render()};
+    r.append(cb,t,x);$("list").append(r);
+  });
+  if(!habits.length)$("list").innerHTML='<p style="padding:14px 0;color:var(--mute)">No habits yet. Add your first one below.</p>';
+  $("day").textContent=dayNo;$("of").textContent="of "+total;
+  $("fill").style.width=(dayNo/total*100)+"%";
+  $("left").textContent=Math.max(0,total-dayNo);
+  $("range").textContent="Winter Arc "+yr+" · Oct 1 to Dec 31";
+  let perfect=0,streak=0;
+  for(let i=0;i<dayNo;i++){const d=new Date(start.getTime()+i*DAY);if(frac(d)===1)perfect++}
+  for(let i=dayNo-1;i>=0;i--){const d=new Date(start.getTime()+i*DAY);if(frac(d)===1)streak++;else if(i===dayNo-1)continue;else break}
+  $("streak").textContent=streak;$("done").textContent=perfect;
+  const g=$("grid");g.innerHTML="";
+  const off=(start.getDay()+6)%7;
+  for(let i=0;i<off;i++){const s=document.createElement("div");g.append(s)}
+  for(let i=0;i<total;i++){
+    const d=new Date(start.getTime()+i*DAY),c=document.createElement("div");c.className="c";
+    c.title=d.toDateString();
+    if(i+1>dayNo)c.classList.add("f");
+    else{const f=frac(d);c.classList.add(f===0?"l0":f<.4?"l1":f<.7?"l2":f<1?"l3":"l4")}
+    if(i+1===dayNo)c.classList.add("now");
+    g.append(c);
+  }
+  extras(perfect);
+}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("new").value.trim();if(v&&!habits.includes(v)){habits.push(v);save();$("new").value="";render()}};
+const RANKS=[[70,"Absolute Zero"],[50,"Glacier"],[30,"Blizzard"],[15,"Permafrost"],[5,"Frostbite"],[0,"Flurry"]];
+function extras(perfect){
+  $("rank").textContent=RANKS.find(r=>perfect>=r[0])[1];
+}
+const notes=ls.get("wa.notes",{});let nd=key(today0);
+$("nd").min=key(start);$("nd").max=nd;$("nd").value=nd;$("note").value=notes[nd]||"";
+$("nd").onchange=e=>{nd=e.target.value||key(today0);$("nd").value=nd;$("note").value=notes[nd]||""};
+$("note").oninput=e=>{notes[nd]=e.target.value;ls.set("wa.notes",notes)};
+const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+$("pdf").onclick=()=>{
+  const ks=Object.keys(notes).filter(k=>notes[k].trim()).sort();
+  if(!ks.length){alert("No notes yet. Write one first.");return}
+  $("pa").innerHTML="<h1>Winter Arc Notes</h1>"+ks.map(k=>"<h2>"+new Date(k+"T00:00").toDateString()+"</h2><p>"+esc(notes[k])+"</p>").join("");
+  print();
+};
+(function snow(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cv=$("snow"),x=cv.getContext("2d");let W,H,F=[];
+  const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener("resize",size);
+  for(let i=0;i<90;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.6,v:Math.random()*.7+.3,p:Math.random()*6});
+  (function f(){x.clearRect(0,0,W,H);x.fillStyle="rgba(228,244,255,.6)";
+    for(const a of F){a.y+=a.v;a.p+=.01;a.x+=Math.sin(a.p)*.4;if(a.y>H){a.y=-5;a.x=Math.random()*W}
+      x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill()}
+    requestAnimationFrame(f)})();
+})();
+let ip=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("install").style.display="block"});
+$("install").onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$("install").style.display="none"};
+addEventListener("appinstalled",()=>{$("install").style.display="none"});
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+render();
+</script>
+</body>
+</html>
